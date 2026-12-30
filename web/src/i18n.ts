@@ -53,6 +53,8 @@ export interface UIText {
   about:             string
   title:             string
   subtitle:          string
+  creditOriginal:    string   // text before the original author's name
+  creditAdded:       string   // text after it: what this copy adds
   todayInHistory:    string
   taiwanTime:        string
   martialLawPeriod:  string
@@ -89,6 +91,8 @@ export const UI: Record<Lang, UIText> = {
     about:            '關於',
     title:            '二二八大屠殺事件時間軸',
     subtitle:         '1947年2月27日—5月16日・台灣',
+    creditOriginal:   '原作網站：',
+    creditAdded:      '・本版新增：台文翻譯',
     todayInHistory:   '歷史上的今天',
     taiwanTime:       '台灣時間',
     martialLawPeriod: '戒嚴期間',
@@ -124,6 +128,8 @@ export const UI: Record<Lang, UIText> = {
     about:            '紹介',
     title:            '二二八大屠殺事件時間軸',
     subtitle:         '1947年2月27日—5月16日・台灣',
+    creditOriginal:   '原作網站：',
+    creditAdded:      '・本版加ê：台文翻譯',
     todayInHistory:   '歷史上ê今á日',
     taiwanTime:       '台灣時間',
     martialLawPeriod: '戒嚴期間',

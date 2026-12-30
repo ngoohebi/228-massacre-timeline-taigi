@@ -12,6 +12,15 @@
 |--------|------|
 | ![Timeline view](assets/timeline.png) | ![Swimlane view](assets/swimlane.png) |
 
+## 原作 Original project
+
+本專案以 **[mlouielu/228-massacre-timeline](https://github.com/mlouielu/228-massacre-timeline)** 為基礎（原網站：[mlouielu.github.io/228-massacre-timeline](https://mlouielu.github.io/228-massacre-timeline/)）。
+
+* **原作者 Louie Lu**：網站設計、程式與時間軸資料整理，以 BSD 3-Clause Clear 授權釋出（見 [LICENSE](LICENSE)）。
+* **本版新增**：台文翻譯（AI 翻譯，未經人工校對）與語言切換。
+
+The site, its code and the timeline data are by Louie Lu. This copy adds the Taigi translation (AI, not yet human-proofread) and the language switch.
+
 ## 台文版（漢羅，POJ）
 
 Chit份副本加一ê台文版，用漢字kap白話字（POJ）lām寫。網站頂懸ê「中文｜台文」ē-tàng切換語言，網址後壁加`?lang=taigi`就直接開台文版。
@@ -20,8 +29,6 @@ Chit份副本加一ê台文版，用漢字kap白話字（POJ）lām寫。網站�
 * 事件ê台文：`web/public/sources/ey-1992/timeline.taigi.csv`、`web/public/sources/mmf2025/timeline.taigi.csv`，用`event_id`對應原底ê `timeline.csv`。
 * 介面ê台文：`web/src/i18n.ts`；紹介kap資料來源ê說明：`web/src/App.tsx`。
 * 報告原文ê引用kap參考文獻無翻譯，保留中文。
-
-原底ê網站：[mlouielu.github.io/228-massacre-timeline](https://mlouielu.github.io/228-massacre-timeline/)（Louie Lu，[程式碼](https://github.com/mlouielu/228-massacre-timeline)）
 
 ## 資料來源
 

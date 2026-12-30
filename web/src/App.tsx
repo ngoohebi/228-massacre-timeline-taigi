@@ -424,6 +424,10 @@ function SwimlaneView({ events, stickyHeight, onEventClick, currentDate, current
   )
 }
 
+// The site this copy is built on, and this copy
+const ORIGINAL_REPO = 'https://github.com/mlouielu/228-massacre-timeline'
+const THIS_REPO     = 'https://github.com/ngoohebi/228-massacre-timeline'
+
 // ── About dialog ───────────────────────────────────────────────────────────
 
 function AboutMandarin() {
@@ -466,12 +470,21 @@ function AboutMandarin() {
       <p className="modal-notice">
         本站依著作權法第65條（合理使用）原則引用原著作片段，原著作之著作權仍歸屬於財團法人二二八事件紀念基金會及原著作者。
       </p>
-      <p>
-        原始碼：
-        <a href="https://github.com/mlouielu/228-massacre-timeline" target="_blank" rel="noopener noreferrer">
-          github.com/mlouielu/228-massacre-timeline
-        </a>
-      </p>
+      <p className="about-source-label">原作與本版</p>
+      <ul>
+        <li>
+          <a href={ORIGINAL_REPO} target="_blank" rel="noopener noreferrer">
+            mlouielu/228-massacre-timeline
+          </a>
+          <span className="modal-meta">原作者 Louie Lu：網站設計、程式與時間軸資料整理（BSD 3-Clause Clear 授權）</span>
+        </li>
+        <li>
+          <a href={THIS_REPO} target="_blank" rel="noopener noreferrer">
+            本版原始碼
+          </a>
+          <span className="modal-meta">本版在原作上新增：台文翻譯（AI 翻譯，未經人工校對）與語言切換</span>
+        </li>
+      </ul>
     </>
   )
 }
@@ -519,12 +532,21 @@ function AboutTaigi() {
       <p className="modal-notice">
         本站照著作權法第65條（合理使用）ê原則引用原著ê片段，原著ê著作權iáu是屬財團法人二二八事件紀念基金會kap原作者。
       </p>
-      <p>
-        原底ê網站kap程式碼：
-        <a href="https://github.com/mlouielu/228-massacre-timeline" target="_blank" rel="noopener noreferrer">
-          github.com/mlouielu/228-massacre-timeline
-        </a>
-      </p>
+      <p className="about-source-label">原作kap本版</p>
+      <ul>
+        <li>
+          <a href={ORIGINAL_REPO} target="_blank" rel="noopener noreferrer">
+            mlouielu/228-massacre-timeline
+          </a>
+          <span className="modal-meta">原作者 Louie Lu：網站設計、程式kap時間軸資料整理（BSD 3-Clause Clear授權）</span>
+        </li>
+        <li>
+          <a href={THIS_REPO} target="_blank" rel="noopener noreferrer">
+            本版ê程式碼
+          </a>
+          <span className="modal-meta">本版tī原作頂懸加ê：台文翻譯（AI翻ê，iáu未經過人校對）kap語言切換</span>
+        </li>
+      </ul>
     </>
   )
 }
@@ -982,13 +1004,18 @@ export default function App() {
             <span className="footer-sep">·</span>
             <a
               className="header-link"
-              href="https://github.com/mlouielu/228-massacre-timeline"
+              href={ORIGINAL_REPO}
               target="_blank"
               rel="noopener noreferrer"
             >GitHub</a>
           </div>
           <h1>{ui.title}</h1>
           <p className="subtitle">{ui.subtitle}</p>
+          <p className="credit">
+            {ui.creditOriginal}
+            <a href={ORIGINAL_REPO} target="_blank" rel="noopener noreferrer">Louie Lu</a>
+            {ui.creditAdded}
+          </p>
 
           <div className="header-banner-group">
             {isHistoricalPeriod ? (
