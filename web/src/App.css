@@ -1297,6 +1297,24 @@ button.ref-num:hover {
   .lang-switch { display: none; }
 }
 
+/* Times and places run longer in these scripts: let them wrap, up to three
+   lines, where the Chinese stays on one */
+:is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .event-location {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+}
+
+/* Same reason: tighter buttons, so the sticky header doesn't grow a row */
+@media (min-width: 601px) {
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) :is(.date-nav, .city-nav) { gap: 0.25rem; }
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .date-nav button { font-size: 0.72rem; padding: 0.2rem 0.42rem; }
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .city-nav button { font-size: 0.68rem; padding: 0.2rem 0.4rem; }
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .city-nav { flex-wrap: wrap; }
+}
+.city-nav button, .view-toggle button { white-space: nowrap; }
+
 /* ── Responsive ── */
 @media (max-width: 600px) {
   /* Layout — tighter side padding */
@@ -1385,6 +1403,8 @@ button.ref-num:hover {
     flex-shrink: 1;
     min-width: 0;
   }
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .event-meta { flex-wrap: wrap; row-gap: 0.25rem; }
+  :is(:lang(en), :lang(de), :lang(fr), :lang(ko)) .event-time { flex-shrink: 1; }
   .event-region {
     margin-left: auto;
     flex-shrink: 0;
