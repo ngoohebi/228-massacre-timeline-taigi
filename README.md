@@ -3,10 +3,10 @@
 
 1947年2月27日至5月16日，二二八事件時間軸。依日期、地區逐條呈現史料記載，整合行政院1992年研究報告與二二八事件紀念基金會2005年責任歸屬報告。
 
-**→ [mlouielu.github.io/228-massacre-timeline](https://mlouielu.github.io/228-massacre-timeline/)**
+**→ [ngoohebi.github.io/228-massacre-timeline](https://ngoohebi.github.io/228-massacre-timeline/)**
 
 
-[![](https://mlouielu.github.io/228-massacre-timeline/og-image.png)](https://mlouielu.github.io/228-massacre-timeline/)
+[![](https://ngoohebi.github.io/228-massacre-timeline/og-image.png)](https://ngoohebi.github.io/228-massacre-timeline/)
 
 | 時間軸 | 並行 |
 |--------|------|
@@ -21,7 +21,7 @@ Chit份副本加一ê台文版，用漢字kap白話字（POJ）lām寫。網站�
 * 介面ê台文：`web/src/i18n.ts`；紹介kap資料來源ê說明：`web/src/App.tsx`。
 * 報告原文ê引用kap參考文獻無翻譯，保留中文。
 
-原底ê網站：[mlouielu/228-massacre-timeline](https://github.com/mlouielu/228-massacre-timeline)
+原底ê網站：[mlouielu.github.io/228-massacre-timeline](https://mlouielu.github.io/228-massacre-timeline/)（Louie Lu，[程式碼](https://github.com/mlouielu/228-massacre-timeline)）
 
 ## 資料來源
 
