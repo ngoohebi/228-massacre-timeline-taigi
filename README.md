@@ -1,6 +1,7 @@
 # 二二八大屠殺事件時間軸・228 Massacre Timeline
 
 多語文版：台文（人工翻譯），英文／日文／韓文／香港文／德文／法文（AI翻譯）
+
 **感謝原中文版整理製作 → [mlouielu.github.io/228-massacre-timeline](https://mlouielu.github.io/228-massacre-timeline/)**
 
 1947年2月27日至5月16日，二二八事件時間軸。依日期、地區逐條呈現史料記載，整合行政院1992年研究報告與二二八事件紀念基金會2005年責任歸屬報告。
