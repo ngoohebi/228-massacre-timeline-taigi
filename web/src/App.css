@@ -939,7 +939,7 @@ header h1 {
   margin-bottom: 0.15rem;
 }
 
-/* ── Language switch (華語 / 台語) ── */
+/* ── Language switch (中文 / 台文) ── */
 .lang-switch {
   display: inline-flex;
   margin-right: auto;   /* sits at the left, links stay at the right */

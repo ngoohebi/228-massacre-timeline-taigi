@@ -514,7 +514,7 @@ function AboutTaigi() {
       </ul>
 
       <p className="modal-notice">
-        台語版用漢羅寫，羅馬字是白話字（POJ）。台語ê翻譯是電腦（AI）翻ê，iáu未經過人校對，可能有m̄-tio̍h ê所在。若kap華語原文無kāng，請以華語原文為準：ta̍k條事件下kha lóng ē-sái開「華語原文」來對照。
+        台文版用漢羅寫，羅馬字是白話字（POJ）。台文ê翻譯是電腦（AI）翻ê，iáu未經過人校對，可能有m̄-tio̍h ê所在。若kap中文原文無kāng，請以中文原文為準：ta̍k條事件下kha lóng ē-sái開「中文原文」來對照。
       </p>
       <p className="modal-notice">
         本站照著作權法第65條（合理使用）ê原則引用原著ê片段，原著ê著作權iáu是屬財團法人二二八事件紀念基金會kap原作者。

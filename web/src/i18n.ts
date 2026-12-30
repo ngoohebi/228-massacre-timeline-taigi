@@ -1,7 +1,7 @@
 // Interface text and language handling.
 //
-// 'zh'    — 華語, the original site text
-// 'taigi' — 台語 in Hàn-lô (Hanji mixed with Pe̍h-ōe-jī)
+// 'zh'    — 中文, the original site text
+// 'taigi' — 台文 in Hàn-lô (Hanji mixed with Pe̍h-ōe-jī)
 //
 // Event text is not kept here. The Mandarin source stays in
 // public/sources/<id>/timeline.csv and the Taigi version is beside it in
@@ -10,8 +10,8 @@
 export type Lang = 'zh' | 'taigi'
 
 export const LANGS: { id: Lang; label: string; htmlLang: string }[] = [
-  { id: 'zh',    label: '華語', htmlLang: 'zh-TW' },
-  { id: 'taigi', label: '台語', htmlLang: 'nan-TW' },
+  { id: 'zh',    label: '中文', htmlLang: 'zh-TW' },
+  { id: 'taigi', label: '台文', htmlLang: 'nan-TW' },
 ]
 
 const STORAGE_KEY = '228-timeline-lang'
@@ -108,7 +108,7 @@ export const UI: Record<Lang, UIText> = {
     copyLink:         '複製連結',
     copied:           '✓ 已複製',
     original:         '原文',
-    originalMandarin: '華語',
+    originalMandarin: '中文',
     originalReport:   '報告原文',
     sourcePrefix:     '資料來源：',
     author:           '著者',
@@ -119,7 +119,7 @@ export const UI: Record<Lang, UIText> = {
     close:            '關閉',
   },
   taigi: {
-    docTitle:         '二二八事件時間軸・台語',
+    docTitle:         '二二八事件時間軸・台文',
     langSwitch:       '語言',
     about:            '紹介',
     title:            '二二八大屠殺事件時間軸',
@@ -145,7 +145,7 @@ export const UI: Record<Lang, UIText> = {
     copyLink:         '複製連結',
     copied:           '✓ 複製好--ah',
     original:         '原文',
-    originalMandarin: '華語原文',
+    originalMandarin: '中文原文',
     originalReport:   '報告原文',
     sourcePrefix:     '資料來源：',
     author:           '作者',
