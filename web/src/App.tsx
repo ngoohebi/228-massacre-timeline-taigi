@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback, Fragment, type ReactNode } from 'react'
 import './App.css'
-import { UI, LANGS, applyLang, initialLang, langQuery, type Lang } from './i18n'
+import { UI, LANGS, applyLang, htmlLang, initialLang, langQuery, type Lang } from './i18n'
+import { ABOUT, REPORT_TITLES, SOURCE_IDS, SOURCE_LINKS, SOURCE_TEXT } from './about'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -23,28 +24,22 @@ interface TimelineEvent {
   source_chapter:  string
   context_zh:      string
   source:          string   // source id, e.g. 'ey-1992', 'mmf2025'
-  taigi?:          TaigiFields   // present once timeline.taigi.csv is loaded
+  tr?:             Translation   // present once timeline.<lang>.csv is loaded
 }
 
-// Taigi (Hàn-lô) version of the fields a reader sees
-interface TaigiFields {
-  time_label:  string
-  city:        string
-  place:       string
-  event_taigi: string
+// The translated fields a reader sees
+interface Translation {
+  time_label: string
+  city:       string
+  place:      string
+  text:       string
 }
 
-// The fields to show for an event in `lang`. An event without a Taigi row falls
-// back to the Mandarin source, so nothing ever goes missing from the timeline.
-function localised(e: TimelineEvent, lang: Lang) {
-  if (lang === 'taigi' && e.taigi) {
-    return {
-      text:      e.taigi.event_taigi,
-      timeLabel: e.taigi.time_label,
-      city:      e.taigi.city,
-      place:     e.taigi.place,
-      translated: true,
-    }
+// The fields to show for an event. An event without a translated row falls back
+// to the Mandarin source, so nothing ever goes missing from the timeline.
+function localised(e: TimelineEvent) {
+  if (e.tr) {
+    return { text: e.tr.text, timeLabel: e.tr.time_label, city: e.tr.city, place: e.tr.place, translated: true }
   }
   return { text: e.event_zh, timeLabel: e.time_label, city: e.city, place: e.place, translated: false }
 }
@@ -178,55 +173,10 @@ function formatTaiwanClock(d: Date): string {
 
 // ── Report sources ─────────────────────────────────────────────────────────
 
-interface SourceMeta {
-  label:       string
-  title:       string
-  author:      string
-  publisher:   string
-  description: string
-  links:       { label: string; url: string }[]
-}
-
-const SOURCES: Record<string, SourceMeta> = {
-  'ey-1992': {
-    label:       '行政院1992報告',
-    title:       '「二二八事件」研究報告',
-    author:      '行政院研究二二八事件小組',
-    publisher:   '財團法人二二八事件紀念基金會',
-    description: '1991年行政院成立二二八研究小組，重新撰寫二二八事件調查報告，於1992年2月公開內容。此報告已修改過去「暴動」、「暴民」之說，對事件發生的經過敘述詳細，但囿於當時政治環境，未能觸及二二八責任歸屬的問題。',
-    links: [
-      { label: '行政院《「二二八事件」研究報告》摘要 - 財團法人二二八事件紀念基金會', url: 'https://www.228.org.tw/incident-research1' },
-      { label: '行政院「二二八事件」研究報告 - 電子書（Kobo）ISBN 978-626-995-170-3',  url: 'https://www.kobo.com/tw/zh/ebook/GcO8yoYwjzSAmClmFn8INA' },
-    ],
-  },
-  'mmf2025': {
-    label:       '基金會2005報告',
-    title:       '二二八事件責任歸屬研究報告',
-    author:      '財團法人二二八事件紀念基金會',
-    publisher:   '財團法人二二八事件紀念基金會',
-    description: '財團法人二二八事件紀念基金會於2025年重新出版之二二八責任歸屬研究報告版本。',
-    links: [
-        { label: '財團法人二二八事件紀念基金會', url: 'https://www.228.org.tw/' },
-      { label: '二二八事件責任歸屬研究報告 - 電子書（Kobo）ISBN 978-626-995-170-3',  url: 'https://www.kobo.com/tw/zh/ebook/ig97vlbaaz65yvbafnjhfa' },
-    ],
-  },
-}
-
 // Short prefix per source to namespace event IDs (e.g. EY-E0001, MF-E0001)
 const SOURCE_PREFIX: Record<string, string> = {
   'ey-1992': 'EY',
   'mmf2025': 'MF',
-}
-
-// Taigi text for the source dialog. Book titles, authors and publishers are
-// proper names and stay as published.
-const SOURCE_DESC_TAIGI: Record<string, string> = {
-  'ey-1992': '1991年行政院成立二二八研究小組，重寫二二八事件ê調查報告，1992年2月公開內容。Chit份報告已經改掉過去「暴動」、「暴民」ê講法，對事件發生ê經過講kah chin詳細，m̄-koh受hit時ê政治環境限制，無去chhap tio̍h二二八責任歸屬ê問題。',
-  'mmf2025': '財團法人二二八事件紀念基金會tī 2025年重新出版ê二二八責任歸屬研究報告版本。',
-}
-
-function sourceDescription(id: string, lang: Lang): string {
-  return (lang === 'taigi' && SOURCE_DESC_TAIGI[id]) || SOURCES[id].description
 }
 
 // ── Date labels ────────────────────────────────────────────────────────────
@@ -234,10 +184,9 @@ function sourceDescription(id: string, lang: Lang): string {
 // isoDate = 'YYYY-MM-DD'
 // showYear=false → omit year for 1947 dates (compact nav buttons)
 // showYear=true  → always include year (day banners, live clock, swimlane)
-function labelFor(isoDate: string, showYear = false): string {
+function labelFor(isoDate: string, lang: Lang, showYear = false): string {
   const [y, m, d] = isoDate.split('-').map(Number)
-  const md = `${m}月${d}日`
-  return (showYear || y !== 1947) ? `${y}年${md}` : md
+  return UI[lang].date(y, m, d, showYear)
 }
 
 // ── Martial law periods ────────────────────────────────────────────────────
@@ -306,6 +255,9 @@ const REGION_ORDER = [
   '花蓮', '台東', '澎湖',
 ]
 
+// Languages in the Latin script, whose words need wider columns
+const LATIN: Lang[] = ['en', 'de', 'fr']
+
 // ── Swimlane view ──────────────────────────────────────────────────────────
 
 interface SwimlaneProps {
@@ -350,12 +302,12 @@ function SwimlaneView({ events, stickyHeight, onEventClick, currentDate, current
     <div className="sl-wrapper" style={{ height: `calc(100vh - ${stickyHeight}px)` }} ref={wrapperRef}>
       <div
         className="sl-grid"
-        style={{ gridTemplateColumns: `44px repeat(${cols}, 60px)` }}
+        style={{ gridTemplateColumns: `44px repeat(${cols}, ${LATIN.includes(lang) ? 84 : 60}px)` }}
       >
         {/* Sticky region header — top:0 within the scroll container */}
         <div className="sl-head sl-head-corner" />
         {activeRegions.map(r => (
-          <div key={r} className="sl-head sl-head-region">{r}</div>
+          <div key={r} className="sl-head sl-head-region">{UI[lang].names[r] ?? r}</div>
         ))}
 
         {allDates.map(date => {
@@ -373,7 +325,7 @@ function SwimlaneView({ events, stickyHeight, onEventClick, currentDate, current
                 className={['sl-date-sep', isCurrentDate ? 'current' : ''].filter(Boolean).join(' ')}
                 style={{ gridColumn: `1 / span ${cols + 1}` }}
               >
-                {labelFor(date, true)}
+                {labelFor(date, lang, true)}
               </div>
 
               {hours.map(hour => {
@@ -407,7 +359,7 @@ function SwimlaneView({ events, stickyHeight, onEventClick, currentDate, current
                               className={['sl-line', `sl-line--${e.source}`, e.event_zh.includes('宣布戒嚴') ? 'martial-law' : '', e.event_zh.includes('到達現場') ? 'origin' : '', e.event_zh.includes('福州載運二千士兵') ? 'massacre' : ''].filter(Boolean).join(' ')}
                               onClick={() => onEventClick(e)}
                             >
-                              {localised(e, lang).text}
+                              {localised(e).text}
                             </p>
                           ))}
                         </div>
@@ -430,121 +382,51 @@ const THIS_REPO     = 'https://github.com/ngoohebi/228-massacre-timeline-taigi'
 
 // ── About dialog ───────────────────────────────────────────────────────────
 
-function AboutMandarin() {
+function About({ lang }: { lang: Lang }) {
+  const t = ABOUT[lang]
+  const reports = [
+    { id: 'ey-1992', heading: t.eyHeading,  meta: t.eyMeta,  ebookMeta: t.eyEbookMeta },
+    { id: 'mmf2025', heading: t.mmfHeading, meta: t.mmfMeta, ebookMeta: t.mmfEbookMeta },
+  ]
   return (
     <>
-      <p>本站為非商業、教育性質之歷史資料整理，時間軸內容依據以下來源整理：</p>
+      <p>{t.intro}</p>
 
-      <p className="about-source-label">行政院1992報告版</p>
-      <ul>
-        <li>
-          <a href="https://www.228.org.tw/incident-research1" target="_blank" rel="noopener noreferrer">
-            「二二八事件」研究報告
-          </a>
-          <span className="modal-meta">著者：行政院研究二二八事件小組／出版：財團法人二二八事件紀念基金會</span>
-        </li>
-        <li>
-          <a href="https://www.kobo.com/tw/zh/ebook/GcO8yoYwjzSAmClmFn8INA" target="_blank" rel="noopener noreferrer">
-            電子書版本（Kobo）
-          </a>
-          <span className="modal-meta">ISBN 978-626-995-170-3・行政院版原著作成於1992年</span>
-        </li>
-      </ul>
+      {reports.map(r => (
+        <Fragment key={r.id}>
+          <p className="about-source-label">{r.heading}</p>
+          <ul>
+            <li>
+              <a href={SOURCE_LINKS[r.id][0]} target="_blank" rel="noopener noreferrer" lang="zh-TW">
+                {REPORT_TITLES[r.id]}
+              </a>
+              <span className="modal-meta">{r.meta}</span>
+            </li>
+            <li>
+              <a href={SOURCE_LINKS[r.id][1]} target="_blank" rel="noopener noreferrer">
+                {t.ebook}
+              </a>
+              <span className="modal-meta">{r.ebookMeta}</span>
+            </li>
+          </ul>
+        </Fragment>
+      ))}
 
-      <p className="about-source-label">基金會2005報告版</p>
-      <ul>
-        <li>
-          <a href="https://www.228.org.tw/" target="_blank" rel="noopener noreferrer">
-            二二八事件責任歸屬研究報告
-          </a>
-          <span className="modal-meta">著者：財團法人二二八事件紀念基金會／初版：2006年2月</span>
-        </li>
-        <li>
-          <a href="https://www.kobo.com/tw/zh/ebook/ig97vlbaaz65yvbafnjhfa" target="_blank" rel="noopener noreferrer">
-            電子書版本（Kobo）
-          </a>
-          <span className="modal-meta">ISBN 978-626-995-170-3</span>
-        </li>
-      </ul>
+      {t.notices.map(n => <p key={n} className="modal-notice">{n}</p>)}
 
-      <p className="modal-notice">
-        本站依著作權法第65條（合理使用）原則引用原著作片段，原著作之著作權仍歸屬於財團法人二二八事件紀念基金會及原著作者。
-      </p>
-      <p className="about-source-label">原作與本版</p>
+      <p className="about-source-label">{t.projectHeading}</p>
       <ul>
         <li>
           <a href={ORIGINAL_REPO} target="_blank" rel="noopener noreferrer">
             mlouielu/228-massacre-timeline
           </a>
-          <span className="modal-meta">原作者 Louie Lu：網站設計、程式與時間軸資料整理（BSD 3-Clause Clear 授權）</span>
+          <span className="modal-meta">{t.originalMeta}</span>
         </li>
         <li>
           <a href={THIS_REPO} target="_blank" rel="noopener noreferrer">
-            本版原始碼
+            {t.thisRepo}
           </a>
-          <span className="modal-meta">本版在原作上新增：台文翻譯（AI 翻譯，未經人工校對）與語言切換</span>
-        </li>
-      </ul>
-    </>
-  )
-}
-
-function AboutTaigi() {
-  return (
-    <>
-      <p>本站是非商業、教育性質ê歷史資料整理，時間軸ê內容照下kha chia ê來源整理：</p>
-
-      <p className="about-source-label">行政院1992報告版</p>
-      <ul>
-        <li>
-          <a href="https://www.228.org.tw/incident-research1" target="_blank" rel="noopener noreferrer">
-            「二二八事件」研究報告
-          </a>
-          <span className="modal-meta">作者：行政院研究二二八事件小組／出版：財團法人二二八事件紀念基金會</span>
-        </li>
-        <li>
-          <a href="https://www.kobo.com/tw/zh/ebook/GcO8yoYwjzSAmClmFn8INA" target="_blank" rel="noopener noreferrer">
-            電子書版本（Kobo）
-          </a>
-          <span className="modal-meta">ISBN 978-626-995-170-3・行政院版ê原著是1992年寫ê</span>
-        </li>
-      </ul>
-
-      <p className="about-source-label">基金會2005報告版</p>
-      <ul>
-        <li>
-          <a href="https://www.228.org.tw/" target="_blank" rel="noopener noreferrer">
-            二二八事件責任歸屬研究報告
-          </a>
-          <span className="modal-meta">作者：財團法人二二八事件紀念基金會／初版：2006年2月</span>
-        </li>
-        <li>
-          <a href="https://www.kobo.com/tw/zh/ebook/ig97vlbaaz65yvbafnjhfa" target="_blank" rel="noopener noreferrer">
-            電子書版本（Kobo）
-          </a>
-          <span className="modal-meta">ISBN 978-626-995-170-3</span>
-        </li>
-      </ul>
-
-      <p className="modal-notice">
-        台文版用漢羅寫，羅馬字是白話字（POJ）。台文ê翻譯是電腦（AI）翻ê，iáu未經過人校對，可能有m̄-tio̍h ê所在。若kap中文原文無kāng，請以中文原文為準：ta̍k條事件下kha lóng ē-sái開「中文原文」來對照。
-      </p>
-      <p className="modal-notice">
-        本站照著作權法第65條（合理使用）ê原則引用原著ê片段，原著ê著作權iáu是屬財團法人二二八事件紀念基金會kap原作者。
-      </p>
-      <p className="about-source-label">原作kap本版</p>
-      <ul>
-        <li>
-          <a href={ORIGINAL_REPO} target="_blank" rel="noopener noreferrer">
-            mlouielu/228-massacre-timeline
-          </a>
-          <span className="modal-meta">原作者 Louie Lu：網站設計、程式kap時間軸資料整理（BSD 3-Clause Clear授權）</span>
-        </li>
-        <li>
-          <a href={THIS_REPO} target="_blank" rel="noopener noreferrer">
-            本版ê程式碼
-          </a>
-          <span className="modal-meta">本版tī原作頂懸加ê：台文翻譯（AI翻ê，iáu未經過人校對）kap語言切換</span>
+          <span className="modal-meta">{t.thisMeta}</span>
         </li>
       </ul>
     </>
@@ -556,7 +438,7 @@ function AboutTaigi() {
 export default function App() {
   const [events, setEvents]             = useState<TimelineEvent[]>([])
   const [lang, setLang]                 = useState<Lang>(initialLang)
-  const [taigiMap, setTaigiMap]         = useState<Map<string, TaigiFields> | null>(null)
+  const [translations, setTranslations] = useState<Partial<Record<Lang, Map<string, Translation>>>>({})
   const [refMap, setRefMap]             = useState<Map<string, string>>(new Map())
   const [now, setNow]                   = useState(new Date())
   const [activeId, setActiveId]         = useState<number | null>(null)
@@ -583,27 +465,31 @@ export default function App() {
   const viewModeRef     = useRef(viewMode)
   viewModeRef.current   = viewMode   // keep in sync on every render
   const ui              = UI[lang]
+  const trMap           = translations[lang]
 
   // Reflect the language in <html lang>, the tab title, the URL and storage
   useEffect(() => { applyLang(lang) }, [lang])
 
-  // Load the Taigi text the first time it is needed
+  // Load a translation the first time its language is chosen
   useEffect(() => {
-    if (lang !== 'taigi' || taigiMap) return
+    if (lang === 'zh' || trMap) return
     let cancelled = false
     const load = (sourceId: string) =>
-      fetch(`${import.meta.env.BASE_URL}sources/${sourceId}/timeline.taigi.csv`)
+      fetch(`${import.meta.env.BASE_URL}sources/${sourceId}/timeline.${lang}.csv`)
         .then(r => r.ok ? r.text() : null)
         .then(t => t
-          ? parseCSV(t).map(row => [`${SOURCE_PREFIX[sourceId]}-${row.event_id}`, row as unknown as TaigiFields] as const)
+          ? parseCSV(t).map(row => [
+              `${SOURCE_PREFIX[sourceId]}-${row.event_id}`,
+              { time_label: row.time_label, city: row.city, place: row.place, text: row[`event_${lang}`] },
+            ] as const).filter(([, tr]) => tr.text)
           : [])
         .catch(() => [])
-    Promise.all(Object.keys(SOURCES).map(load)).then(parts => {
+    Promise.all(SOURCE_IDS.map(load)).then(parts => {
       const map = new Map(parts.flat())
-      if (!cancelled && map.size > 0) setTaigiMap(map)
+      if (!cancelled && map.size > 0) setTranslations(prev => ({ ...prev, [lang]: map }))
     })
     return () => { cancelled = true }
-  }, [lang, taigiMap])
+  }, [lang, trMap])
 
   // Translated text is a different length, so the page shifts when the language
   // changes. Bring the event the reader was on back to the centre.
@@ -616,14 +502,14 @@ export default function App() {
   }
   useEffect(() => {
     const id = langAnchorRef.current
-    if (!id || (lang === 'taigi' && !taigiMap)) return
+    if (!id || (lang !== 'zh' && !trMap)) return
     langAnchorRef.current = null
     hashLockRef.current = true
     requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ block: 'center' })
       setTimeout(() => { hashLockRef.current = false }, 300)
     })
-  }, [lang, taigiMap])
+  }, [lang, trMap])
 
   // Load timeline CSVs (all known sources; missing files are silently skipped)
   useEffect(() => {
@@ -744,13 +630,13 @@ export default function App() {
   }
 
   const filteredEvents = events
-    .map((e, i) => ({ ...e, taigi: taigiMap?.get(e.event_id), idx: i }))
+    .map((e, i) => ({ ...e, tr: trMap?.get(e.event_id), idx: i }))
     .filter(e => dateFilter(e.date))
     .filter(e => selectedCity === null || normCity(e.city) === selectedCity)
 
   // Swimlane ignores city filter — showing all regions is the point
   const swimlaneEvents = events
-    .map((e, i) => ({ ...e, taigi: taigiMap?.get(e.event_id), idx: i }))
+    .map((e, i) => ({ ...e, tr: trMap?.get(e.event_id), idx: i }))
     .filter(e => dateFilter(e.date))
 
   // Find the event on today's historical date whose time is closest to now
@@ -989,6 +875,15 @@ export default function App() {
       <div className="sticky-bar" ref={stickyBarRef}>
         <header>
           <div className="header-links">
+            {/* Phones get a menu, wider screens the full row; CSS shows one of the two */}
+            <label className="lang-menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+              </svg>
+              <select aria-label={ui.langSwitch} value={lang} onChange={e => switchLang(e.target.value as Lang)}>
+                {LANGS.map(l => <option key={l.id} value={l.id} lang={l.htmlLang}>{l.label}</option>)}
+              </select>
+            </label>
             <div className="lang-switch" role="group" aria-label={ui.langSwitch}>
               {LANGS.map(l => (
                 <button
@@ -1022,7 +917,7 @@ export default function App() {
               <div className="live-banner">
                 <span className="live-text">
                   <span className="live-title">{ui.todayInHistory}</span>
-                  <span className="live-date">{labelFor(currentDate, true)}</span>
+                  <span className="live-date">{labelFor(currentDate, lang, true)}</span>
                 </span>
                 <div className="clock-row">
                   <span className="clock-item">
@@ -1052,7 +947,7 @@ export default function App() {
             {martialLawPeriod && (
               <div className="martial-law-badge">
                 <span className="martial-law-badge-title">{ui.martialLawNow(martialLawPeriod.index)}</span>
-                <span className="martial-law-badge-meta">{ui.martialLawLabels[martialLawPeriod.index]}・{labelFor(martialLawPeriod.start, true)} — {labelFor(martialLawPeriod.end, true)}</span>
+                <span className="martial-law-badge-meta">{ui.martialLawLabels[martialLawPeriod.index]}{ui.sep}{labelFor(martialLawPeriod.start, lang, true)} — {labelFor(martialLawPeriod.end, lang, true)}</span>
               </div>
             )}
           </div>
@@ -1078,7 +973,7 @@ export default function App() {
               ].filter(Boolean).join(' ')}
               onClick={() => setSelectedDate(prev => prev === d ? null : d)}
             >
-              {labelFor(d)}
+              {labelFor(d, lang)}
             </button>
           ))}
           {hasAfter && (
@@ -1102,7 +997,7 @@ export default function App() {
                 className={selectedCity === c ? 'active' : ''}
                 onClick={() => setSelectedCity(prev => prev === c ? null : c)}
               >
-                {c}
+                {ui.names[c] ?? c}
               </button>
             ))}
           </nav>
@@ -1148,7 +1043,7 @@ export default function App() {
                   style={{ top: stickyHeight }}
                   ref={isDayToday ? todayRef : null}
                 >
-                  <span className="day-banner-label">{labelFor(event.date, true)}</span>
+                  <span className="day-banner-label">{labelFor(event.date, lang, true)}</span>
                 </div>
               )
               lastDate = event.date
@@ -1164,7 +1059,7 @@ export default function App() {
             const isMartialLaw   = event.event_zh.includes('宣布戒嚴')
             const isOrigin       = event.event_zh.includes('到達現場')
             const isMassacre     = event.event_zh.includes('福州載運二千士兵')
-            const shown          = localised(event, lang)
+            const shown          = localised(event)
             const locationParts = [shown.city, shown.place].filter(Boolean)
             const hasOriginal   = shown.translated || Boolean(event.context_zh)
             nodes.push(
@@ -1182,16 +1077,16 @@ export default function App() {
                     <span className="event-time fuzzy">{shown.timeLabel}</span>
                   )}
                   {locationParts.length > 0 && (
-                    <span className="event-location">{locationParts.join('・')}</span>
+                    <span className="event-location">{locationParts.join(ui.sep)}</span>
                   )}
                   {event.region && (
-                    <span className="event-region">{event.region}</span>
+                    <span className="event-region">{ui.names[event.region] ?? event.region}</span>
                   )}
                   <button
                     className={`source-badge source-badge--${event.source}`}
                     onClick={e => { e.stopPropagation(); setSourceOpen({ eventId: event.event_id, source: event.source }) }}
-                    title={SOURCES[event.source]?.title ?? event.source}
-                  >{SOURCES[event.source]?.label ?? event.source}</button>
+                    title={SOURCE_TEXT[lang][event.source]?.title ?? event.source}
+                  >{SOURCE_TEXT[lang][event.source]?.label ?? event.source}</button>
                   <button
                     className={['event-anchor', copiedId === event.event_id ? 'copied' : ''].filter(Boolean).join(' ')}
                     onClick={() => copyLink(event.event_id)}
@@ -1202,7 +1097,7 @@ export default function App() {
                 </div>
                 <p className="event-text">
                   {isMartialLaw
-                    ? highlightKeyword(renderWithRefs(shown.text, event.source, refMap, handleRef), '宣布戒嚴', 'keyword-box')
+                    ? highlightKeyword(renderWithRefs(shown.text, event.source, refMap, handleRef), shown.translated ? ui.martialLawKeyword : UI.zh.martialLawKeyword, 'keyword-box')
                     : renderWithRefs(shown.text, event.source, refMap, handleRef)}
                 </p>
                 {hasOriginal && (
@@ -1220,7 +1115,7 @@ export default function App() {
                     )}
                     {expandedCtx.has(event.event_id) && event.context_zh && (
                       <blockquote className="ctx-text" lang="zh-TW">
-                        {shown.translated && <span className="ctx-label" lang="nan-TW">{ui.originalReport}</span>}
+                        {shown.translated && <span className="ctx-label" lang={htmlLang(lang)}>{ui.originalReport}</span>}
                         {event.context_zh}
                       </blockquote>
                     )}
@@ -1240,13 +1135,13 @@ export default function App() {
             <span className="ref-popover-id">[{popover.id}]</span>
             <button className="ref-popover-close" aria-label={ui.close} onClick={() => setPopover(null)}>×</button>
           </div>
-          <p className="ref-popover-text">{popover.text}</p>
+          <p className="ref-popover-text" lang="zh-TW">{popover.text}</p>
         </div>
       )}
 
       {/* ── Source modal ── */}
       {sourceOpen && (() => {
-        const src = SOURCES[sourceOpen.source]
+        const src = SOURCE_TEXT[lang][sourceOpen.source]
         return (
           <div className="modal-backdrop" onClick={() => setSourceOpen(null)}>
             <div className="modal" onClick={e => e.stopPropagation()}>
@@ -1257,11 +1152,11 @@ export default function App() {
               <div className="modal-body">
                 <p className="source-modal-meta"><span>{ui.author}</span>{src.author}</p>
                 <p className="source-modal-meta"><span>{ui.publisher}</span>{src.publisher}</p>
-                <p className="source-modal-desc">{sourceDescription(sourceOpen.source, lang)}</p>
+                <p className="source-modal-desc">{src.description}</p>
                 <ul className="source-modal-links">
-                  {src.links.map(l => (
-                    <li key={l.url}>
-                      <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                  {src.links.map((label, i) => (
+                    <li key={label}>
+                      <a href={SOURCE_LINKS[sourceOpen.source][i]} target="_blank" rel="noopener noreferrer">{label}</a>
                     </li>
                   ))}
                 </ul>
@@ -1276,11 +1171,11 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setAboutOpen(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <span className="modal-title">{lang === 'taigi' ? '本站紹介' : '關於本站'}</span>
+              <span className="modal-title">{ABOUT[lang].title}</span>
               <button className="modal-close" aria-label={ui.close} onClick={() => setAboutOpen(false)}>×</button>
             </div>
             <div className="modal-body">
-              {lang === 'taigi' ? <AboutTaigi /> : <AboutMandarin />}
+              <About lang={lang} />
             </div>
           </div>
         </div>
@@ -1288,28 +1183,28 @@ export default function App() {
 
       {/* ── Swimlane event detail modal ── */}
       {slDetail && (() => {
-        const shown = localised(slDetail, lang)
+        const shown = localised(slDetail)
         return (
         <div className="modal-backdrop" onClick={() => setSlDetail(null)}>
           <div className="modal sl-detail-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <span className="modal-title">
                 {slDetail.event_id}
-                {shown.city && <span className="sl-detail-loc">・{shown.city}{shown.place ? `・${shown.place}` : ''}</span>}
+                {shown.city && <span className="sl-detail-loc">{ui.sep}{[shown.city, shown.place].filter(Boolean).join(ui.sep)}</span>}
               </span>
               <button className="modal-close" aria-label={ui.close} onClick={() => setSlDetail(null)}>×</button>
             </div>
             <div className="modal-body">
               {slDetail.time_precision === 'exact' && (
-                <p className="sl-detail-time">{labelFor(slDetail.date, true)} {formatEventTime(slDetail.time_local, lang)}</p>
+                <p className="sl-detail-time">{labelFor(slDetail.date, lang, true)} {formatEventTime(slDetail.time_local, lang)}</p>
               )}
               {slDetail.time_precision === 'fuzzy' && shown.timeLabel && (
-                <p className="sl-detail-time">{labelFor(slDetail.date, true)} {shown.timeLabel}</p>
+                <p className="sl-detail-time">{labelFor(slDetail.date, lang, true)} {shown.timeLabel}</p>
               )}
               <p className="sl-detail-text">{shown.text}</p>
               {shown.translated && (
                 <blockquote className="ctx-text" lang="zh-TW">
-                  <span className="ctx-label" lang="nan-TW">{ui.originalMandarin}</span>
+                  <span className="ctx-label" lang={htmlLang(lang)}>{ui.originalMandarin}</span>
                   {slDetail.event_zh}
                 </blockquote>
               )}

@@ -948,7 +948,38 @@ header h1 {
   margin-bottom: 0.15rem;
 }
 
-/* ── Language switch (中文 / 台文) ── */
+/* ── Language menu (phones) and language row (wider screens) ── */
+.lang-menu {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: auto;
+  padding: 0 0.7rem;
+  border: 1px solid #555;
+  border-radius: 999px;
+  color: #ddd;
+}
+.lang-menu svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+.lang-menu select {
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;      /* 16px: iOS zooms the page in on anything smaller */
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+.lang-menu select:focus { outline: none; }
+.lang-menu:focus-within { outline: 2px solid #e55; outline-offset: 1px; }
+.lang-menu option { background: #222; color: #eee; }
+
 .lang-switch {
   display: inline-flex;
   margin-right: auto;   /* sits at the left, links stay at the right */
@@ -965,7 +996,8 @@ header h1 {
   line-height: 1;
   color: #999;
   cursor: pointer;
-  padding: 0.4rem 0.85rem;
+  padding: 0.4rem 0.6rem;
+  white-space: nowrap;
   transition: color 0.15s, background 0.15s;
 }
 
@@ -986,6 +1018,24 @@ header h1 {
    (U+030D) and ⁿ, so those come before the Hanji faces. */
 :lang(nan) .app {
   font-family: 'Noto Serif', 'GenYoMin2 TW', 'Noto Serif TC', 'Source Han Serif TC', serif, system-ui;
+}
+:lang(ja) .app {
+  font-family: 'Noto Serif JP', 'Source Han Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif, system-ui;
+}
+:lang(ko) .app {
+  font-family: 'Noto Serif KR', 'Source Han Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Batang', serif, system-ui;
+  word-break: keep-all;
+}
+:lang(yue) .app {
+  font-family: 'Noto Serif HK', 'Source Han Serif HK', 'Noto Serif TC', 'Source Han Serif TC', serif, system-ui;
+}
+:lang(en) .app, :lang(de) .app, :lang(fr) .app {
+  font-family: 'Noto Serif', Georgia, 'Times New Roman', 'Noto Serif TC', serif, system-ui;
+}
+/* The Mandarin original keeps its own face inside a translated page */
+.app .ctx-text:lang(zh), .app .ref-popover-text:lang(zh) {
+  font-family: 'Noto Serif TC', 'Source Han Serif TC', serif, system-ui;
+  word-break: normal;
 }
 
 /* ── Header links (關於 / GitHub) ── */
@@ -1241,6 +1291,12 @@ button.ref-num:hover {
   overflow-y: auto;
 }
 
+/* Eight languages don't fit on one line below this width */
+@media (max-width: 760px) {
+  .lang-menu   { display: inline-flex; }
+  .lang-switch { display: none; }
+}
+
 /* ── Responsive ── */
 @media (max-width: 600px) {
   /* Layout — tighter side padding */
@@ -1266,8 +1322,6 @@ button.ref-num:hover {
     margin-bottom: 0.35rem;
   }
   .credit { font-size: 0.68rem; margin: -0.15rem 0 0.35rem; }
-  /* Bigger touch target for the language switch */
-  .lang-switch button { min-height: 2.25rem; padding: 0 1rem; font-size: 0.82rem; }
 
   /* Live banner: single compact row — never wrap even at large font sizes */
   .live-banner {
@@ -1522,6 +1576,8 @@ button.ref-num:hover {
   .source-modal-meta span { color: #aaa; }
 
   .header-link      { color: #bbb; }
+  .lang-menu                 { border-color: #bbb; color: #333; }
+  .lang-menu option          { background: #fff; color: #222; }
   .lang-switch               { border-color: #ccc; }
   .lang-switch button        { color: #666; }
   .lang-switch button:hover  { color: #222; }
