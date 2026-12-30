@@ -12,6 +12,17 @@
 |--------|------|
 | ![Timeline view](assets/timeline.png) | ![Swimlane view](assets/swimlane.png) |
 
+## 台語版（漢羅，POJ）
+
+Chit份副本加一ê台語版，用漢字kap白話字（POJ）lām寫。網站頂懸ê「華語｜台語」ē-tàng切換語言，網址後壁加`?lang=taigi`就直接開台語版。
+
+* 台語翻譯是電腦（AI）翻ê，iáu未經過人校對；kap華語原文無kāng ê時，以華語原文為準。Ta̍k條事件下kha lóng ē-sái開「華語原文」對照。
+* 事件ê台語：`web/public/sources/ey-1992/timeline.taigi.csv`、`web/public/sources/mmf2025/timeline.taigi.csv`，用`event_id`對應原底ê `timeline.csv`。
+* 介面ê台語：`web/src/i18n.ts`；紹介kap資料來源ê說明：`web/src/App.tsx`。
+* 報告原文ê引用kap參考文獻無翻譯，保留華語。
+
+原底ê網站：[mlouielu/228-massacre-timeline](https://github.com/mlouielu/228-massacre-timeline)
+
 ## 資料來源
 
 **行政院1992報告版**
