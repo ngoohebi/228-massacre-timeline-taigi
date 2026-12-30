@@ -103,6 +103,15 @@ header h1 {
   margin: 0 0 0.5rem;
 }
 
+/* Credit to the original site, always visible under the title */
+.credit {
+  color: #888;
+  font-size: 0.7rem;
+  margin: -0.25rem 0 0.5rem;
+}
+.credit a { color: #bbb; text-underline-offset: 2px; }
+.credit a:hover { color: #fff; }
+
 .source-badge {
   display: inline-block;
   font-size: 0.62rem;
@@ -930,6 +939,55 @@ header h1 {
   font-style: normal;
 }
 
+.ctx-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #999;
+  margin-bottom: 0.15rem;
+}
+
+/* ── Language switch (中文 / 台文) ── */
+.lang-switch {
+  display: inline-flex;
+  margin-right: auto;   /* sits at the left, links stay at the right */
+  border: 1px solid #444;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lang-switch button {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: #999;
+  cursor: pointer;
+  padding: 0.4rem 0.85rem;
+  transition: color 0.15s, background 0.15s;
+}
+
+.lang-switch button:hover { color: #ddd; }
+
+.lang-switch button.active {
+  background: #b00;
+  color: #fff;
+  font-weight: 700;
+}
+
+.lang-switch button:focus-visible {
+  outline: 2px solid #e55;
+  outline-offset: -2px;
+}
+
+/* Pe̍h-ōe-jī needs a Latin face that carries o͘ (U+0358), the tone-8 mark
+   (U+030D) and ⁿ, so those come before the Hanji faces. */
+:lang(nan) .app {
+  font-family: 'Noto Serif', 'GenYoMin2 TW', 'Noto Serif TC', 'Source Han Serif TC', serif, system-ui;
+}
+
 /* ── Header links (關於 / GitHub) ── */
 .header-links {
   display: flex;
@@ -1207,6 +1265,9 @@ button.ref-num:hover {
     font-size: 0.72rem;
     margin-bottom: 0.35rem;
   }
+  .credit { font-size: 0.68rem; margin: -0.15rem 0 0.35rem; }
+  /* Bigger touch target for the language switch */
+  .lang-switch button { min-height: 2.25rem; padding: 0 1rem; font-size: 0.82rem; }
 
   /* Live banner: single compact row — never wrap even at large font sizes */
   .live-banner {
@@ -1461,7 +1522,16 @@ button.ref-num:hover {
   .source-modal-meta span { color: #aaa; }
 
   .header-link      { color: #bbb; }
+  .lang-switch               { border-color: #ccc; }
+  .lang-switch button        { color: #666; }
+  .lang-switch button:hover  { color: #222; }
+  .lang-switch button.active,
+  .lang-switch button.active:hover { background: #b00; color: #fff; }
+  .ctx-label        { color: #777; }
   .header-link:hover { color: #555; }
+  .credit           { color: #777; }
+  .credit a         { color: #444; }
+  .credit a:hover   { color: #cc0000; }
   .footer-sep       { color: #ccc; }
 
   .modal            { background: #fff; border-color: #ddd; box-shadow: 0 16px 48px rgba(0,0,0,0.15); }
